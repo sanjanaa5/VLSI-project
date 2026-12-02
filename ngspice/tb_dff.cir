@@ -1,0 +1,14 @@
+* Q3 Block 5: D flip-flop functional check
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+VCLK clk 0 PULSE(0 1.8 10n 0.1n 0.1n 10n 20n)
+VD d 0 PWL(0 0 5n 0 5.1n 1.8 25n 1.8 25.1n 0)
+XFF d clk q vdd 0 dff
+XL q vdd 0 loadinv
+.control
+tran 0.01n 70n
+set curplottitle=BODDUKURI-SANJANA-2025102016-Q3-DFF
+plot v(clk) v(d)+2 v(q)+4
+.endc
+.end

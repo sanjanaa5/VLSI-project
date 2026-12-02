@@ -1,0 +1,20 @@
+* tb_nand3: schematic (cells.inc)
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+Va a 0 PWL(0 1.8 2n 1.8 2.1n 0 5n 0 5.1n 1.8)
+Vb b 0 PWL(0 1.8 12n 1.8 12.1n 0 15n 0 15.1n 1.8)
+Vc c 0 PWL(0 1.8 22n 1.8 22.1n 0 25n 0 25.1n 1.8)
+XN y a b c vdd 0 nand3
+XL y vdd 0 loadinv
+.control
+tran 5p 34n
+meas tran tpLH_a trig v(a) val=0.9 fall=1 td=1n targ v(y) val=0.9 rise=1 td=1n
+meas tran tpHL_a trig v(a) val=0.9 rise=1 td=1n targ v(y) val=0.9 fall=1 td=1n
+meas tran tpLH_b trig v(b) val=0.9 fall=1 td=11n targ v(y) val=0.9 rise=1 td=11n
+meas tran tpHL_b trig v(b) val=0.9 rise=1 td=11n targ v(y) val=0.9 fall=1 td=11n
+meas tran tpLH_c trig v(c) val=0.9 fall=1 td=21n targ v(y) val=0.9 rise=1 td=21n
+meas tran tpHL_c trig v(c) val=0.9 rise=1 td=21n targ v(y) val=0.9 fall=1 td=21n
+* waveform:  plot v(a) v(b)+2 v(y)+4
+.endc
+.end

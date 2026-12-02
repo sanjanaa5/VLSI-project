@@ -1,0 +1,128 @@
+* ============================================================
+* Part II (Q3/Q4a) : propagation delays, POST-LAYOUT (extracted netlist of the Magic layout)
+* Name: BODDUKURI SANJANA Roll: 2025102016   circuit: SIMD adder, SIMD_MODE=0
+* Same stimulus / loads / .meas as the pre-layout testbench; only the DUT netlist differs.
+* ============================================================
+.include "tech.txt"
+.include "cells.inc"
+.include "simd8_pl.spice"
+VDD vdd 0 DC 1.8
+VSM simd 0 DC 0.0
+VA0 a0 0 DC 1.8
+VA1 a1 0 DC 1.8
+VA2 a2 0 DC 1.8
+VA3 a3 0 DC 1.8
+VA4 a4 0 DC 1.8
+VA5 a5 0 DC 1.8
+VA6 a6 0 DC 1.8
+VA7 a7 0 DC 1.8
+VB0 b0 0 PULSE(0 1.8 25n 0.1n 0.1n 10n 1u)
+VB1 b1 0 DC 0
+VB2 b2 0 DC 0
+VB3 b3 0 DC 0
+VB5 b5 0 DC 0
+VB6 b6 0 DC 0
+VB7 b7 0 DC 0
+VB4 b4 0 PULSE(0 1.8 45n 0.1n 0.1n 10n 1u)
+VCI cin0 0 PULSE(0 1.8 5n 0.1n 0.1n 10n 1u)
+XDUT a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 simd s0 s1 s2 s3 s4 s5 s6 s7 cout0 cout vdd 0 simd8
+XL0 s0 vdd 0 loadinv
+XL1 s1 vdd 0 loadinv
+XL2 s2 vdd 0 loadinv
+XL3 s3 vdd 0 loadinv
+XL4 s4 vdd 0 loadinv
+XL5 s5 vdd 0 loadinv
+XL6 s6 vdd 0 loadinv
+XL7 s7 vdd 0 loadinv
+XLC cout vdd 0 loadinv
+
+.control
+tran 5p 65n
+set curplottitle=BODDUKURI-SANJANA-2025102016-PII-DELAY-M0-POSTLAYOUT
+plot v(cin0) v(b0)+2 v(b4)+4 v(s3)+6 v(s7)+8 v(cout0)+10 v(cout)+12
+meas tran d_cin_s3_up trig v(cin0) val=0.9 rise=1 td=1n targ v(s3) val=0.9 fall=1 td=1n
+meas tran d_cin_s3_dn trig v(cin0) val=0.9 fall=1 td=11n targ v(s3) val=0.9 rise=1 td=11n
+meas tran d_cin_cout0_up trig v(cin0) val=0.9 rise=1 td=1n targ v(cout0) val=0.9 rise=1 td=1n
+meas tran d_cin_cout0_dn trig v(cin0) val=0.9 fall=1 td=11n targ v(cout0) val=0.9 fall=1 td=11n
+meas tran d_cin_s7_up trig v(cin0) val=0.9 rise=1 td=1n targ v(s7) val=0.9 fall=1 td=1n
+meas tran d_cin_s7_dn trig v(cin0) val=0.9 fall=1 td=11n targ v(s7) val=0.9 rise=1 td=11n
+meas tran d_cin_cout_up trig v(cin0) val=0.9 rise=1 td=1n targ v(cout) val=0.9 rise=1 td=1n
+meas tran d_cin_cout_dn trig v(cin0) val=0.9 fall=1 td=11n targ v(cout) val=0.9 fall=1 td=11n
+meas tran d_b0_s3_up trig v(b0) val=0.9 rise=1 td=21n targ v(s3) val=0.9 fall=1 td=21n
+meas tran d_b0_s3_dn trig v(b0) val=0.9 fall=1 td=31n targ v(s3) val=0.9 rise=1 td=31n
+meas tran d_b0_cout0_up trig v(b0) val=0.9 rise=1 td=21n targ v(cout0) val=0.9 rise=1 td=21n
+meas tran d_b0_cout0_dn trig v(b0) val=0.9 fall=1 td=31n targ v(cout0) val=0.9 fall=1 td=31n
+meas tran d_b0_s7_up trig v(b0) val=0.9 rise=1 td=21n targ v(s7) val=0.9 fall=1 td=21n
+meas tran d_b0_s7_dn trig v(b0) val=0.9 fall=1 td=31n targ v(s7) val=0.9 rise=1 td=31n
+meas tran d_b0_cout_up trig v(b0) val=0.9 rise=1 td=21n targ v(cout) val=0.9 rise=1 td=21n
+meas tran d_b0_cout_dn trig v(b0) val=0.9 fall=1 td=31n targ v(cout) val=0.9 fall=1 td=31n
+meas tran d_b4_s7_up trig v(b4) val=0.9 rise=1 td=41n targ v(s7) val=0.9 fall=1 td=41n
+meas tran d_b4_s7_dn trig v(b4) val=0.9 fall=1 td=51n targ v(s7) val=0.9 rise=1 td=51n
+meas tran d_b4_cout_up trig v(b4) val=0.9 rise=1 td=41n targ v(cout) val=0.9 rise=1 td=41n
+meas tran d_b4_cout_dn trig v(b4) val=0.9 fall=1 td=51n targ v(cout) val=0.9 fall=1 td=51n
+let wc = 0
+if ( d_cin_s3_up > wc )
+  let wc = d_cin_s3_up
+end
+if ( d_cin_s3_dn > wc )
+  let wc = d_cin_s3_dn
+end
+if ( d_cin_cout0_up > wc )
+  let wc = d_cin_cout0_up
+end
+if ( d_cin_cout0_dn > wc )
+  let wc = d_cin_cout0_dn
+end
+if ( d_cin_s7_up > wc )
+  let wc = d_cin_s7_up
+end
+if ( d_cin_s7_dn > wc )
+  let wc = d_cin_s7_dn
+end
+if ( d_cin_cout_up > wc )
+  let wc = d_cin_cout_up
+end
+if ( d_cin_cout_dn > wc )
+  let wc = d_cin_cout_dn
+end
+if ( d_b0_s3_up > wc )
+  let wc = d_b0_s3_up
+end
+if ( d_b0_s3_dn > wc )
+  let wc = d_b0_s3_dn
+end
+if ( d_b0_cout0_up > wc )
+  let wc = d_b0_cout0_up
+end
+if ( d_b0_cout0_dn > wc )
+  let wc = d_b0_cout0_dn
+end
+if ( d_b0_s7_up > wc )
+  let wc = d_b0_s7_up
+end
+if ( d_b0_s7_dn > wc )
+  let wc = d_b0_s7_dn
+end
+if ( d_b0_cout_up > wc )
+  let wc = d_b0_cout_up
+end
+if ( d_b0_cout_dn > wc )
+  let wc = d_b0_cout_dn
+end
+if ( d_b4_s7_up > wc )
+  let wc = d_b4_s7_up
+end
+if ( d_b4_s7_dn > wc )
+  let wc = d_b4_s7_dn
+end
+if ( d_b4_cout_up > wc )
+  let wc = d_b4_cout_up
+end
+if ( d_b4_cout_dn > wc )
+  let wc = d_b4_cout_dn
+end
+let wcps = wc*1e12
+echo ""
+echo "WORST-CASE delay of this circuit (max of all measurements above) = $&wcps ps"
+.endc
+.end

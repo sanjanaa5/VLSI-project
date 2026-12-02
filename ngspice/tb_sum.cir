@@ -1,0 +1,14 @@
+* Q3 Block 2: Sum block (XOR) driving the fixed load
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+VP p 0 PULSE(0 1.8 5n 0.1n 0.1n 20n 40n)
+VC c 0 PULSE(0 1.8 25n 0.1n 0.1n 40n 80n)
+XS s p c vdd 0 xor2
+XL s vdd 0 loadinv
+.control
+tran 0.05n 160n
+set curplottitle=BODDUKURI-SANJANA-2025102016-Q3-SUM
+plot v(p) v(c)+2 v(s)+4
+.endc
+.end

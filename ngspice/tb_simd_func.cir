@@ -1,0 +1,108 @@
+* ============================================================
+* Part-II : SIMD-reconfigurable 8-bit adder -- exhaustive-style functional check
+* Name: BODDUKURI SANJANA   Roll: 2025102016
+* Vector n (2 ns each), 512 vectors in total (256 per mode), a structured
+* structured sweep is used:  A = 8 bits, B = 8 bits taken from counters
+*   A = (37*n + 11) mod 256 ,  B = (91*n + 5) mod 256 ,  cin0 = n mod 2
+* mode 0 for n < 256, mode 1 for n >= 512  (SIMD_MODE flips halfway)
+* Expected:
+*   mode 0 : S = A + B + cin0           (9 bit, cout = bit 8)
+*   mode 1 : S[3:0] = (Al+Bl+cin0) mod 16, cout0 = carry ; S[7:4] = (Ah+Bh) mod 16, cout = carry
+* v(bad)=1 if any output differs in the sampling window.  PASS if max v(bad)=0
+* ============================================================
+.include "tech.txt"
+.include "cells.inc"
+.include "simd8.inc"
+.param TV=2n
+VDD vdd 0 DC 1.8
+Bn   nvec 0 V = floor(time/{TV})
+BA   va   0 V = 37*v(nvec)+11 - 256*floor((37*v(nvec)+11)/256)
+BB   vb   0 V = 91*v(nvec)+5  - 256*floor((91*v(nvec)+5)/256)
+Bci  vci  0 V = v(nvec) - 2*floor(v(nvec)/2)
+Bmd  vmd  0 V = u(v(nvec)-255.5)
+* ---- drive pins ----
+Ba0 a0r 0 V = 1.8*(floor(v(va)/1)  - 2*floor(v(va)/2))
+Ba1 a1r 0 V = 1.8*(floor(v(va)/2)  - 2*floor(v(va)/4))
+Ba2 a2r 0 V = 1.8*(floor(v(va)/4)  - 2*floor(v(va)/8))
+Ba3 a3r 0 V = 1.8*(floor(v(va)/8)  - 2*floor(v(va)/16))
+Ba4 a4r 0 V = 1.8*(floor(v(va)/16) - 2*floor(v(va)/32))
+Ba5 a5r 0 V = 1.8*(floor(v(va)/32) - 2*floor(v(va)/64))
+Ba6 a6r 0 V = 1.8*(floor(v(va)/64) - 2*floor(v(va)/128))
+Ba7 a7r 0 V = 1.8*(floor(v(va)/128)- 2*floor(v(va)/256))
+Bb0 b0r 0 V = 1.8*(floor(v(vb)/1)  - 2*floor(v(vb)/2))
+Bb1 b1r 0 V = 1.8*(floor(v(vb)/2)  - 2*floor(v(vb)/4))
+Bb2 b2r 0 V = 1.8*(floor(v(vb)/4)  - 2*floor(v(vb)/8))
+Bb3 b3r 0 V = 1.8*(floor(v(vb)/8)  - 2*floor(v(vb)/16))
+Bb4 b4r 0 V = 1.8*(floor(v(vb)/16) - 2*floor(v(vb)/32))
+Bb5 b5r 0 V = 1.8*(floor(v(vb)/32) - 2*floor(v(vb)/64))
+Bb6 b6r 0 V = 1.8*(floor(v(vb)/64) - 2*floor(v(vb)/128))
+Bb7 b7r 0 V = 1.8*(floor(v(vb)/128)- 2*floor(v(vb)/256))
+Bci0 cinr 0 V = 1.8*v(vci)
+Bsm  simdr 0 V = 1.8*v(vmd)
+.subckt rcin r o
+R1 r o 100
+C1 o 0 1p
+.ends rcin
+Xra0 a0r a0 rcin
+Xra1 a1r a1 rcin
+Xra2 a2r a2 rcin
+Xra3 a3r a3 rcin
+Xra4 a4r a4 rcin
+Xra5 a5r a5 rcin
+Xra6 a6r a6 rcin
+Xra7 a7r a7 rcin
+Xrb0 b0r b0 rcin
+Xrb1 b1r b1 rcin
+Xrb2 b2r b2 rcin
+Xrb3 b3r b3 rcin
+Xrb4 b4r b4 rcin
+Xrb5 b5r b5 rcin
+Xrb6 b6r b6 rcin
+Xrb7 b7r b7 rcin
+Xrci cinr cin0 rcin
+Xrsm simdr simd rcin
+
+* ---- DUT + handout loads ----
+XDUT a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 simd s0 s1 s2 s3 s4 s5 s6 s7 cout0 cout vdd 0 simd8
+XL0 s0 vdd 0 loadinv
+XL1 s1 vdd 0 loadinv
+XL2 s2 vdd 0 loadinv
+XL3 s3 vdd 0 loadinv
+XL4 s4 vdd 0 loadinv
+XL5 s5 vdd 0 loadinv
+XL6 s6 vdd 0 loadinv
+XL7 s7 vdd 0 loadinv
+XLC0 cout0 vdd 0 loadinv
+XLC cout vdd 0 loadinv
+
+* ---- checker ----
+* low / high nibbles
+Bal  val 0 V = v(va) - 16*floor(v(va)/16)
+Bah  vah 0 V = floor(v(va)/16)
+Bbl  vbl 0 V = v(vb) - 16*floor(v(vb)/16)
+Bbh  vbh 0 V = floor(v(vb)/16)
+Bsl  vsl 0 V = v(val)+v(vbl)+v(vci)
+* expected low nibble sum (5 bit) and carry into the high nibble
+Bshm vshm 0 V = v(vsl) - 32*floor(v(vsl)/32)
+Bcl  vcl  0 V = floor(v(vsl)/16)
+* high sum: cin = carry (mode0) or 0 (mode1)
+Bsh  vsh  0 V = v(vah)+v(vbh)+(1-v(vmd))*v(vcl)
+Bexp vexp 0 V = (v(vsl)-16*floor(v(vsl)/16)) + 16*(v(vsh)-16*floor(v(vsh)/16)) + 256*floor(v(vsh)/16) + 512*v(vcl)
+Bobs vobs 0 V = u(v(s0)-0.9)+2*u(v(s1)-0.9)+4*u(v(s2)-0.9)+8*u(v(s3)-0.9)+16*u(v(s4)-0.9)+32*u(v(s5)-0.9)+64*u(v(s6)-0.9)+128*u(v(s7)-0.9)+256*u(v(cout)-0.9)+512*u(v(cout0)-0.9)
+Bwin win  0 V = u((time/{TV} - floor(time/{TV})) - 0.875)
+Bbad bad  0 V = v(win)*u(abs(v(vobs)-v(vexp))-0.5)
+* in mode 0, cout0 is an internal carry too, so it is also compared (it equals vcl in both modes)
+
+.control
+tran 20p 1.024u
+set curplottitle=BODDUKURI-SANJANA-2025102016-PART2-SIMD-FUNCTIONAL
+meas tran maxbad max v(bad)
+meas tran winTime integ v(win)
+echo ""
+if ( maxbad < 0.5 )
+  echo "RESULT: PASS - SIMD adder correct in both modes (512 vectors)"
+else
+  echo "RESULT: FAIL - see v(bad)"
+end
+.endc
+.end

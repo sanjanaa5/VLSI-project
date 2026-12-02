@@ -1,0 +1,21 @@
+* tb_xor2: schematic (cells.inc)
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+Va a 0 PWL(0 0 2n 0 2.1n 1.8 5n 1.8 5.1n 0 12n 0 12.1n 1.8 15n 1.8 15.1n 0 30n 0 30.2n 1.8 40n 1.8)
+Vb b 0 PWL(0 0 10n 0 10.2n 1.8 20n 1.8 20.2n 0 22n 0 22.1n 1.8 25n 1.8 25.1n 0 32n 0 32.1n 1.8 35n 1.8 35.1n 0 40n 0)
+XX y a b vdd 0 xor2
+XL y vdd 0 loadinv
+.control
+tran 5p 40n
+meas tran a_rise_b0_y_rise trig v(a) val=0.9 rise=1 td=1n targ v(y) val=0.9 rise=1 td=1n
+meas tran a_fall_b0_y_fall trig v(a) val=0.9 fall=1 td=1n targ v(y) val=0.9 fall=1 td=1n
+meas tran a_rise_b1_y_fall trig v(a) val=0.9 rise=1 td=11n targ v(y) val=0.9 fall=1 td=11n
+meas tran a_fall_b1_y_rise trig v(a) val=0.9 fall=1 td=11n targ v(y) val=0.9 rise=1 td=11n
+meas tran b_rise_a0_y_rise trig v(b) val=0.9 rise=1 td=21n targ v(y) val=0.9 rise=1 td=21n
+meas tran b_fall_a0_y_fall trig v(b) val=0.9 fall=1 td=21n targ v(y) val=0.9 fall=1 td=21n
+meas tran b_rise_a1_y_fall trig v(b) val=0.9 rise=1 td=31n targ v(y) val=0.9 fall=1 td=31n
+meas tran b_fall_a1_y_rise trig v(b) val=0.9 fall=1 td=31n targ v(y) val=0.9 rise=1 td=31n
+* waveform:  plot v(a) v(b)+2 v(y)+4
+.endc
+.end

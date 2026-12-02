@@ -1,0 +1,17 @@
+* Q3 Block 1: P/G
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+VA a 0 PULSE(0 1.8 5n 0.1n 0.1n 20n 40n)
+VB b 0 PULSE(0 1.8 25n 0.1n 0.1n 40n 80n)
+XP p a b vdd 0 xor2
+XGN gn a b vdd 0 nand2
+XG g gn vdd 0 inv
+CP p 0 10f
+CG g 0 10f
+.control
+tran 0.05n 160n
+set curplottitle=BODDUKURI-SANJANA-2025102016-Q3-PG
+plot v(a) v(b)+2 v(p)+4 v(g)+6
+.endc
+.end

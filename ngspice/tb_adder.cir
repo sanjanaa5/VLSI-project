@@ -1,0 +1,37 @@
+* Q3 Block 4: full 4-bit adder, worst-case vector A=1111 B=0000, cin toggles
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+VA0 a0 0 DC 1.8
+VA1 a1 0 DC 1.8
+VA2 a2 0 DC 1.8
+VA3 a3 0 DC 1.8
+VB0 b0 0 DC 0
+VB1 b1 0 DC 0
+VB2 b2 0 DC 0
+VB3 b3 0 DC 0
+VCIN cin 0 PULSE(0 1.8 20n 0.1n 0.1n 20n 60n)
+XADD a0 a1 a2 a3 b0 b1 b2 b3 cin s0 s1 s2 s3 cout vdd 0 adder4
+XL0 s0 vdd 0 loadinv
+XL1 s1 vdd 0 loadinv
+XL2 s2 vdd 0 loadinv
+XL3 s3 vdd 0 loadinv
+XLC cout vdd 0 loadinv
+.control
+tran 0.01n 80n
+set curplottitle=BODDUKURI-SANJANA-2025102016-Q3-ADDER
+plot v(cin) v(s0)+2 v(s1)+4 v(s2)+6 v(s3)+8 v(cout)+10
+* cin rising (sums fall, cout rises)
+meas tran tpHL_s0 trig v(cin) val=0.9 rise=1 targ v(s0) val=0.9 fall=1
+meas tran tpHL_s1 trig v(cin) val=0.9 rise=1 targ v(s1) val=0.9 fall=1
+meas tran tpHL_s2 trig v(cin) val=0.9 rise=1 targ v(s2) val=0.9 fall=1
+meas tran tpHL_s3 trig v(cin) val=0.9 rise=1 targ v(s3) val=0.9 fall=1
+meas tran tpLH_cout trig v(cin) val=0.9 rise=1 targ v(cout) val=0.9 rise=1
+* cin falling (sums rise, cout falls)
+meas tran tpLH_s0 trig v(cin) val=0.9 fall=1 targ v(s0) val=0.9 rise=1
+meas tran tpLH_s1 trig v(cin) val=0.9 fall=1 targ v(s1) val=0.9 rise=1
+meas tran tpLH_s2 trig v(cin) val=0.9 fall=1 targ v(s2) val=0.9 rise=1
+meas tran tpLH_s3 trig v(cin) val=0.9 fall=1 targ v(s3) val=0.9 rise=1
+meas tran tpHL_cout trig v(cin) val=0.9 fall=1 targ v(cout) val=0.9 fall=1
+.endc
+.end

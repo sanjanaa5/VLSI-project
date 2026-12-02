@@ -1,0 +1,97 @@
+* ============================================================
+* Part II (Q4b/Q4c) : average power of the adder over 10 clock cycles, schematic level
+* Name: BODDUKURI SANJANA   Roll: 2025102016
+* Circuit: SIMD adder, SIMD_MODE = 0 (8-bit mode)
+* The adder core has its OWN supply (VDDA) so only the adder + gating cell power is measured;
+* the load inverters and the input drivers are on a separate supply.
+* Clock period T = 1.1 ns (fclk = 0.91 GHz = 1/(tcq + tpd,max + tsetup) of the SIMD adder in 8-bit mode).
+* A new input vector is applied every T. Identical activity for all three circuits:
+*   A=(37n+11) mod 256, B=(91n+5) mod 256, cin0 = floor(n/3) mod 2.
+* Average power is taken over 10 cycles (vectors n=1..10, i.e. 1.1 ns to 12.1 ns); n=0 is a warm-up cycle.
+* If you change T, change the .param T AND the numbers in 'tran' and in 'meas ... from= to=' below.
+* ============================================================
+.include "tech.txt"
+.include "cells.inc"
+.include "simd8.inc"
+.include "base8.inc"
+.param T=1.1n
+VDD  vdd  0 DC 1.8
+VDDA vdda 0 DC 1.8
+VSM simd 0 DC 0
+Bn  nvec 0 V = floor(time/{T})
+BvA vA 0 V = (v(nvec)*37+11) - 256*floor((v(nvec)*37+11)/256)
+BvB vB 0 V = (v(nvec)*91+5)  - 256*floor((v(nvec)*91+5)/256)
+BvC vC 0 V = floor(v(nvec)/3) - 2*floor(v(nvec)/6)
+Ba0 a0r 0 V = 1.8*(floor(v(vA)/1) - 2*floor(v(vA)/2))
+Bb0 b0r 0 V = 1.8*(floor(v(vB)/1) - 2*floor(v(vB)/2))
+Ba1 a1r 0 V = 1.8*(floor(v(vA)/2) - 2*floor(v(vA)/4))
+Bb1 b1r 0 V = 1.8*(floor(v(vB)/2) - 2*floor(v(vB)/4))
+Ba2 a2r 0 V = 1.8*(floor(v(vA)/4) - 2*floor(v(vA)/8))
+Bb2 b2r 0 V = 1.8*(floor(v(vB)/4) - 2*floor(v(vB)/8))
+Ba3 a3r 0 V = 1.8*(floor(v(vA)/8) - 2*floor(v(vA)/16))
+Bb3 b3r 0 V = 1.8*(floor(v(vB)/8) - 2*floor(v(vB)/16))
+Ba4 a4r 0 V = 1.8*(floor(v(vA)/16) - 2*floor(v(vA)/32))
+Bb4 b4r 0 V = 1.8*(floor(v(vB)/16) - 2*floor(v(vB)/32))
+Ba5 a5r 0 V = 1.8*(floor(v(vA)/32) - 2*floor(v(vA)/64))
+Bb5 b5r 0 V = 1.8*(floor(v(vB)/32) - 2*floor(v(vB)/64))
+Ba6 a6r 0 V = 1.8*(floor(v(vA)/64) - 2*floor(v(vA)/128))
+Bb6 b6r 0 V = 1.8*(floor(v(vB)/64) - 2*floor(v(vB)/128))
+Ba7 a7r 0 V = 1.8*(floor(v(vA)/128) - 2*floor(v(vA)/256))
+Bb7 b7r 0 V = 1.8*(floor(v(vB)/128) - 2*floor(v(vB)/256))
+Bc0 c0r 0 V = 1.8*v(vC)
+Ra0 a0r a0 50
+Ca0 a0 0 1p
+Ra1 a1r a1 50
+Ca1 a1 0 1p
+Ra2 a2r a2 50
+Ca2 a2 0 1p
+Ra3 a3r a3 50
+Ca3 a3 0 1p
+Ra4 a4r a4 50
+Ca4 a4 0 1p
+Ra5 a5r a5 50
+Ca5 a5 0 1p
+Ra6 a6r a6 50
+Ca6 a6 0 1p
+Ra7 a7r a7 50
+Ca7 a7 0 1p
+Rb0 b0r b0 50
+Cb0 b0 0 1p
+Rb1 b1r b1 50
+Cb1 b1 0 1p
+Rb2 b2r b2 50
+Cb2 b2 0 1p
+Rb3 b3r b3 50
+Cb3 b3 0 1p
+Rb4 b4r b4 50
+Cb4 b4 0 1p
+Rb5 b5r b5 50
+Cb5 b5 0 1p
+Rb6 b6r b6 50
+Cb6 b6 0 1p
+Rb7 b7r b7 50
+Cb7 b7 0 1p
+Rc0 c0r cin0 50
+Cc0 cin0 0 1p
+XDUT a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 simd s0 s1 s2 s3 s4 s5 s6 s7 cout0 cout vdda 0 simd8
+XL0 s0 vdd 0 loadinv
+XL1 s1 vdd 0 loadinv
+XL2 s2 vdd 0 loadinv
+XL3 s3 vdd 0 loadinv
+XL4 s4 vdd 0 loadinv
+XL5 s5 vdd 0 loadinv
+XL6 s6 vdd 0 loadinv
+XL7 s7 vdd 0 loadinv
+XLC cout vdd 0 loadinv
+
+.control
+tran 5p 13.2n
+set curplottitle=BODDUKURI-SANJANA-2025102016-PII-POWER-M0
+plot v(nvec) v(s7)+14 v(cout)+16 v(cout0)+18
+plot -i(vdda)*1e3
+meas tran iavg avg i(vdda) from=1.1n to=12.1n
+let p_uW = -iavg*1.8*1e6
+echo ""
+echo "Average power over 10 cycles  Pavg = $&p_uW uW"
+.endc
+.end

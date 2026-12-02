@@ -1,0 +1,283 @@
+* ============================================================
+* Q4 : D flip-flop timing  --  clock-to-Q, SETUP and HOLD by the 10 % clock-to-Q push-out criterion
+* Name: BODDUKURI SANJANA   Roll: 2025102016
+* Run:  ngspice tb_q4_pushout.cir      (results are printed at the end, takes a few minutes)
+*
+* Clock rising edges at 10 ns and 30 ns (50 % points at 10.05 / 30.05 ns); edge #2 is the test edge.
+* Data waveform: level l0 (until 20 ns) -> level l1 -> level l2 at time tA (50 % point of the test transition).
+* SETUP : tA = 30.05n - ts ; the new value must reach q.  ts is the data-to-clock separation.
+*         t_setup = smallest ts for which tcq stays <= 1.10 x its nominal value (nominal: ts = 500 ps).
+* HOLD  : tA = 30.05n + th ; the OLD value must still reach q (data changes th AFTER the clock edge).
+*         t_hold  = smallest th for which tcq stays <= 1.10 x its nominal value (nominal: th = 400 ps)
+*         and q ends at the old value.
+* Binary search, 11 steps. A step whose simulation fails to return a value is repeated once.
+* ============================================================
+.include "tech.txt"
+.include "cells.inc"
+.param l0=0 l1=0 l2=1.8 tA=25n
+VDD vdd 0 DC 1.8
+VCLK clk 0 PULSE(0 1.8 10n 0.1n 0.1n 10n 20n)
+VD d 0 PWL(0 {l0} 20n {l0} 20.1n {l1} {tA-50p} {l1} {tA+50p} {l2})
+XFF d clk q vdd 0 dff
+XL q vdd 0 loadinv
+.control
+set noaskquit
+
+* ---------- SETUP, data rising  (new=1) ----------
+setplot const
+let nsep=500e-12
+let tAn=30.05e-9-nsep
+set tAs=$&tAn
+alterparam l0=0
+alterparam l1=0
+alterparam l2=1.8
+alterparam tA = $tAs
+  unset tc
+  reset
+  tran 5p 45n
+  meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 rise=1
+  set tc = $&tcq
+  set curplottitle=BODDUKURI-SANJANA-2025102016-Q4-DFF-tcq-LH
+  plot v(clk) v(d)+2 v(q)+4 xlimit 28n 36n
+  setplot const
+  let nomv=$tc
+  set nomv = $&nomv
+  let lim = 1.1*nomv
+echo "SETUP, data rising  (new=1): nominal tcq = $&nomv s"
+let lo=-100e-12
+let hi=400e-12
+let k=0
+while k < 11
+  setplot const
+  let mid=(lo+hi)/2
+  let tAv=30.05e-9-mid
+  set tAs=$&tAv
+  alterparam tA = $tAs
+  unset tc
+  reset
+  tran 5p 45n
+  meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 rise=1
+  set tc = $&tcq
+  if ( $?tc = 0 )
+    echo "  (retry)"
+    reset
+    tran 4p 45n
+    meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 rise=1
+    set tc = $&tcq
+  end
+  set ok = 0
+  if ( $?tc )
+    setplot const
+    let tcv = $tc
+    if ( tcv < lim )
+      set ok = 1
+    end
+  end
+  setplot const
+  if ( $ok = 1 )
+    let hi=mid
+  else
+    let lo=mid
+  end
+  let k=k+1
+end
+let su_r=hi*1e12
+echo "SETUP, data rising  (new=1) = $&su_r ps"
+
+* ---------- SETUP, data falling (new=0) ----------
+setplot const
+let nsep=500e-12
+let tAn=30.05e-9-nsep
+set tAs=$&tAn
+alterparam l0=1.8
+alterparam l1=1.8
+alterparam l2=0
+alterparam tA = $tAs
+  unset tc
+  reset
+  tran 5p 45n
+  meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 fall=1
+  set tc = $&tcq
+  set curplottitle=BODDUKURI-SANJANA-2025102016-Q4-DFF-tcq-HL
+  plot v(clk) v(d)+2 v(q)+4 xlimit 28n 36n
+  setplot const
+  let nomv=$tc
+  set nomv = $&nomv
+  let lim = 1.1*nomv
+echo "SETUP, data falling (new=0): nominal tcq = $&nomv s"
+let lo=-100e-12
+let hi=400e-12
+let k=0
+while k < 11
+  setplot const
+  let mid=(lo+hi)/2
+  let tAv=30.05e-9-mid
+  set tAs=$&tAv
+  alterparam tA = $tAs
+  unset tc
+  reset
+  tran 5p 45n
+  meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 fall=1
+  set tc = $&tcq
+  if ( $?tc = 0 )
+    echo "  (retry)"
+    reset
+    tran 4p 45n
+    meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 fall=1
+    set tc = $&tcq
+  end
+  set ok = 0
+  if ( $?tc )
+    setplot const
+    let tcv = $tc
+    if ( tcv < lim )
+      set ok = 1
+    end
+  end
+  setplot const
+  if ( $ok = 1 )
+    let hi=mid
+  else
+    let lo=mid
+  end
+  let k=k+1
+end
+let su_f=hi*1e12
+echo "SETUP, data falling (new=0) = $&su_f ps"
+
+* ---------- HOLD,  data falling after edge (old=1) ----------
+setplot const
+let nsep=400e-12
+let tAn=30.05e-9+nsep
+set tAs=$&tAn
+alterparam l0=0
+alterparam l1=1.8
+alterparam l2=0
+alterparam tA = $tAs
+  unset tc
+  reset
+  tran 5p 45n
+  meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 rise=1
+  set tc = $&tcq
+  setplot const
+  let nomv=$tc
+  set nomv = $&nomv
+  let lim = 1.1*nomv
+echo "HOLD,  data falling after edge (old=1): nominal tcq = $&nomv s"
+let lo=-200e-12
+let hi=400e-12
+let k=0
+while k < 11
+  setplot const
+  let mid=(lo+hi)/2
+  let tAv=30.05e-9+mid
+  set tAs=$&tAv
+  alterparam tA = $tAs
+  unset tc
+  reset
+  tran 5p 45n
+  meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 rise=1
+  meas tran qend find v(q) at=40n
+  set tc = $&tcq
+  set qe = $&qend
+  if ( $?tc = 0 )
+    echo "  (retry)"
+    reset
+    tran 4p 45n
+    meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 rise=1
+    meas tran qend find v(q) at=40n
+    set tc = $&tcq
+    set qe = $&qend
+  end
+  set ok = 0
+  if ( $?tc )
+    setplot const
+    let tcv = $tc
+    if ( tcv < lim )
+      if ( $qe > 0.9 )
+        set ok = 1
+      end
+    end
+  end
+  setplot const
+  if ( $ok = 1 )
+    let hi=mid
+  else
+    let lo=mid
+  end
+  let k=k+1
+end
+let ho_1=hi*1e12
+echo "HOLD,  data falling after edge (old=1) = $&ho_1 ps"
+
+* ---------- HOLD,  data rising after edge (old=0) ----------
+setplot const
+let nsep=400e-12
+let tAn=30.05e-9+nsep
+set tAs=$&tAn
+alterparam l0=1.8
+alterparam l1=0
+alterparam l2=1.8
+alterparam tA = $tAs
+  unset tc
+  reset
+  tran 5p 45n
+  meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 fall=1
+  set tc = $&tcq
+  setplot const
+  let nomv=$tc
+  set nomv = $&nomv
+  let lim = 1.1*nomv
+echo "HOLD,  data rising after edge (old=0): nominal tcq = $&nomv s"
+let lo=-200e-12
+let hi=400e-12
+let k=0
+while k < 11
+  setplot const
+  let mid=(lo+hi)/2
+  let tAv=30.05e-9+mid
+  set tAs=$&tAv
+  alterparam tA = $tAs
+  unset tc
+  reset
+  tran 5p 45n
+  meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 fall=1
+  meas tran qend find v(q) at=40n
+  set tc = $&tcq
+  set qe = $&qend
+  if ( $?tc = 0 )
+    echo "  (retry)"
+    reset
+    tran 4p 45n
+    meas tran tcq trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 fall=1
+    meas tran qend find v(q) at=40n
+    set tc = $&tcq
+    set qe = $&qend
+  end
+  set ok = 0
+  if ( $?tc )
+    setplot const
+    let tcv = $tc
+    if ( tcv < lim )
+      if ( $qe < 0.9 )
+        set ok = 1
+      end
+    end
+  end
+  setplot const
+  if ( $ok = 1 )
+    let hi=mid
+  else
+    let lo=mid
+  end
+  let k=k+1
+end
+let ho_0=hi*1e12
+echo "HOLD,  data rising after edge (old=0) = $&ho_0 ps"
+
+echo ""
+echo "========== SUMMARY (schematic, 10 % push-out criterion) =========="
+echo "t_setup  data rising = $&su_r ps , data falling = $&su_f ps"
+echo "t_hold   old=1       = $&ho_1 ps , old=0        = $&ho_0 ps"
+.endc
+.end

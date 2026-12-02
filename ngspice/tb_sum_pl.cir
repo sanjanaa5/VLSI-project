@@ -1,0 +1,17 @@
+* tb_sum (pl): same stimulus as your report; library = cells_pl.inc
+.include "tech.txt"
+.include "cells_pl.inc"
+VDD vdd 0 DC 1.8
+VP p 0 PULSE(0 1.8 5n 0.1n 0.1n 20n 40n)
+VC c 0 PULSE(0 1.8 25n 0.1n 0.1n 40n 80n)
+XS p c s vdd 0 sumbit
+XL s vdd 0 loadinv
+.control
+tran 0.05n 160n
+meas tran s_15ns find v(s) at=15n
+meas tran s_35ns find v(s) at=35n
+meas tran s_55ns find v(s) at=55n
+meas tran s_75ns find v(s) at=75n
+* waveform (type in the ngspice window after the run):  plot v(p) v(c)+2 v(s)+4
+.endc
+.end

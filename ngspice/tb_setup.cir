@@ -1,0 +1,26 @@
+* tb_setup.cir
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+.param tsu=0
+VCLK clk 0 PULSE(0 1.8 10n 0.1n 0.1n 10n 20n)
+* D changes tsu before the 2nd clock edge (30n)
+VDR  dr  0 PWL(0 0   {30n-tsu} 0   {30.1n-tsu} 1.8)
+VDF  df  0 PWL(0 1.8 {30n-tsu} 1.8 {30.1n-tsu} 0)
+XF1 df clk qf vdd 0 dff
+XF2 dr clk qr vdd 0 dff
+XL1 qf vdd 0 loadinv
+XL2 qr vdd 0 loadinv
+.control
+echo "tsu_s   qr38   qf38   tcq_rise_s   tcq_fall_s" > setup_results.txt
+foreach tv -40e-12 -30e-12 -20e-12 -10e-12 0 10e-12 20e-12 30e-12 40e-12 50e-12 60e-12 80e-12 100e-12 150e-12 200e-12 300e-12 500e-12
+  alterparam tsu = $tv
+  reset
+  tran 5p 39n
+  meas tran qr38 find v(qr) at=38n
+  meas tran qf38 find v(qf) at=38n
+  meas tran tcr_s trig v(clk) val=0.9 rise=2 targ v(qr) val=0.9 rise=1
+  meas tran tcf_s trig v(clk) val=0.9 rise=2 targ v(qf) val=0.9 fall=1
+  echo "$tv   $&qr38   $&qf38   $&tcr_s   $&tcf_s" >> setup_results.txt
+end
+.endc.end

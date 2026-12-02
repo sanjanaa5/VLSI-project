@@ -1,0 +1,64 @@
+* ============================================================
+* Part-II : worst-case carry path of the SIMD adder, both modes
+* Name: BODDUKURI SANJANA   Roll: 2025102016
+* A=11111111, B=00000000 ; cin0 toggles.
+*   SIMD_MODE=0 : cin0 -> cout0 -> carry gate -> CLA1 -> cout / s7   (full 8-bit ripple of 2 blocks)
+*   SIMD_MODE=1 : cin0 -> cout0 only ; upper nibble must NOT respond (cout stays 0, s7..s4 = 1111)
+* ============================================================
+.include "tech.txt"
+.include "cells.inc"
+.include "simd8.inc"
+.param mode=0
+VDD vdd 0 DC 1.8
+VSM simd 0 DC {1.8*mode}
+VA0 a0 0 DC 1.8
+VA1 a1 0 DC 1.8
+VA2 a2 0 DC 1.8
+VA3 a3 0 DC 1.8
+VA4 a4 0 DC 1.8
+VA5 a5 0 DC 1.8
+VA6 a6 0 DC 1.8
+VA7 a7 0 DC 1.8
+VB0 b0 0 DC 0
+VB1 b1 0 DC 0
+VB2 b2 0 DC 0
+VB3 b3 0 DC 0
+VB4 b4 0 DC 0
+VB5 b5 0 DC 0
+VB6 b6 0 DC 0
+VB7 b7 0 DC 0
+VCIN cin0 0 PULSE(0 1.8 20n 0.1n 0.1n 20n 60n)
+XDUT a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 simd s0 s1 s2 s3 s4 s5 s6 s7 cout0 cout vdd 0 simd8
+XL0 s0 vdd 0 loadinv
+XL1 s1 vdd 0 loadinv
+XL2 s2 vdd 0 loadinv
+XL3 s3 vdd 0 loadinv
+XL4 s4 vdd 0 loadinv
+XL5 s5 vdd 0 loadinv
+XL6 s6 vdd 0 loadinv
+XL7 s7 vdd 0 loadinv
+XLC0 cout0 vdd 0 loadinv
+XLC cout vdd 0 loadinv
+.control
+set noaskquit
+foreach m 0 1
+  alterparam mode = $m
+  reset
+  tran 5p 80n
+  set curplottitle=BODDUKURI-SANJANA-2025102016-PART2-SIMD-DELAY-mode$m
+  plot v(cin0) v(cout0)+2 v(cout)+4 v(s4)+6 v(s7)+8
+  echo "------ SIMD_MODE = $m ------"
+  meas tran tp_cout0_LH trig v(cin0) val=0.9 rise=1 targ v(cout0) val=0.9 rise=1
+  meas tran tp_cout0_HL trig v(cin0) val=0.9 fall=1 targ v(cout0) val=0.9 fall=1
+  if ( $m = 0 )
+    meas tran tp_cout_LH  trig v(cin0) val=0.9 rise=1 targ v(cout) val=0.9 rise=1
+    meas tran tp_cout_HL  trig v(cin0) val=0.9 fall=1 targ v(cout) val=0.9 fall=1
+    meas tran tp_s7_HL    trig v(cin0) val=0.9 rise=1 targ v(s7)   val=0.9 fall=1
+    meas tran tp_s7_LH    trig v(cin0) val=0.9 fall=1 targ v(s7)   val=0.9 rise=1
+  else
+    meas tran cout_max max v(cout)
+    meas tran s7_min   min v(s7)
+  end
+end
+.endc
+.end

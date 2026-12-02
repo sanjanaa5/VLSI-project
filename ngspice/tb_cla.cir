@@ -1,0 +1,28 @@
+* Q3 Block 3: CLA generator, p=1111 g=0000, c0 rising/falling
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+VP0 p0 0 DC 1.8
+VP1 p1 0 DC 1.8
+VP2 p2 0 DC 1.8
+VP3 p3 0 DC 1.8
+VG0 g0 0 DC 0
+VG1 g1 0 DC 0
+VG2 g2 0 DC 0
+VG3 g3 0 DC 0
+VC0 c0 0 PULSE(0 1.8 20n 0.1n 0.1n 20n 60n)
+XCLA p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4 vdd 0 cla
+C1 c1 0 10f
+C2 c2 0 10f
+C3 c3 0 10f
+C4 c4 0 10f
+.control
+tran 0.01n 80n
+set curplottitle=BODDUKURI-SANJANA-2025102016-Q3-CLA
+plot v(c0) v(c1)+2 v(c2)+4 v(c3)+6 v(c4)+8
+meas tran tpd_c1 trig v(c0) val=0.9 rise=1 targ v(c1) val=0.9 rise=1
+meas tran tpd_c2 trig v(c0) val=0.9 rise=1 targ v(c2) val=0.9 rise=1
+meas tran tpd_c3 trig v(c0) val=0.9 rise=1 targ v(c3) val=0.9 rise=1
+meas tran tpd_c4 trig v(c0) val=0.9 rise=1 targ v(c4) val=0.9 rise=1
+.endc
+.end

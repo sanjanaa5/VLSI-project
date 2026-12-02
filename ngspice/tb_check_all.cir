@@ -1,0 +1,74 @@
+* ============================================================
+* Exhaustive functional check of the 4-bit adder (pure NGSPICE, no Python)
+* Name: BODDUKURI SANJANA   Roll: 2025102016
+* All 512 combinations of A (0-15), B (0-15), cin (0-1), 4 ns per vector.
+* Vector number n = floor(time/4ns):  cin = n mod 2,  A = floor(n/2) mod 16,  B = floor(n/32)
+* The expected sum A+B+cin is computed in a behavioural source and compared with the adder
+* outputs during the last 0.5 ns of each vector.  v(bad) = 1 if they ever differ.
+* Result:  max of v(bad) must be 0  ->  PASS
+* ============================================================
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+
+* vector counter
+Bn nvec 0 V = floor(time/4e-9)
+
+* input generators (ideal steps) + RC filter to give realistic edges
+Bcin  cinr 0 V = 1.8*(v(nvec) - 2*floor(v(nvec)/2))
+Ba0 a0r 0 V = 1.8*(floor(v(nvec)/2)  - 2*floor(v(nvec)/4))
+Ba1 a1r 0 V = 1.8*(floor(v(nvec)/4)  - 2*floor(v(nvec)/8))
+Ba2 a2r 0 V = 1.8*(floor(v(nvec)/8)  - 2*floor(v(nvec)/16))
+Ba3 a3r 0 V = 1.8*(floor(v(nvec)/16) - 2*floor(v(nvec)/32))
+Bb0 b0r 0 V = 1.8*(floor(v(nvec)/32)  - 2*floor(v(nvec)/64))
+Bb1 b1r 0 V = 1.8*(floor(v(nvec)/64)  - 2*floor(v(nvec)/128))
+Bb2 b2r 0 V = 1.8*(floor(v(nvec)/128) - 2*floor(v(nvec)/256))
+Bb3 b3r 0 V = 1.8*(floor(v(nvec)/256) - 2*floor(v(nvec)/512))
+Rcin cinr cin 100
+Ccin cin 0 1p
+Ra0 a0r a0 100
+Ca0 a0 0 1p
+Ra1 a1r a1 100
+Ca1 a1 0 1p
+Ra2 a2r a2 100
+Ca2 a2 0 1p
+Ra3 a3r a3 100
+Ca3 a3 0 1p
+Rb0 b0r b0 100
+Cb0 b0 0 1p
+Rb1 b1r b1 100
+Cb1 b1 0 1p
+Rb2 b2r b2 100
+Cb2 b2 0 1p
+Rb3 b3r b3 100
+Cb3 b3 0 1p
+
+* device under test
+XADD a0 a1 a2 a3 b0 b1 b2 b3 cin s0 s1 s2 s3 cout vdd 0 adder4
+XL0 s0 vdd 0 loadinv
+XL1 s1 vdd 0 loadinv
+XL2 s2 vdd 0 loadinv
+XL3 s3 vdd 0 loadinv
+XLC cout vdd 0 loadinv
+
+* checker: expected value, observed value, sampling window, error flag
+Bexp  expv 0 V = (floor(v(nvec)/2) - 16*floor(v(nvec)/32)) + floor(v(nvec)/32) + (v(nvec) - 2*floor(v(nvec)/2))
+Bobs  obsv 0 V = u(v(s0)-0.9) + 2*u(v(s1)-0.9) + 4*u(v(s2)-0.9) + 8*u(v(s3)-0.9) + 16*u(v(cout)-0.9)
+Bwin  win  0 V = u((time/4e-9 - floor(time/4e-9)) - 0.875)
+Bbad  bad  0 V = v(win)*u(abs(v(obsv)-v(expv))-0.5)
+
+.control
+tran 20p 2.048u
+set curplottitle=BODDUKURI-SANJANA-2025102016-Q3-ADDER-EXHAUSTIVE
+plot v(expv) v(obsv)+40 v(bad)+80
+meas tran maxbad  max v(bad)
+meas tran winTime integ v(win)
+echo ""
+echo "Checked window time (should be 2.56e-07 s = 512 vectors x 0.5 ns)"
+if ( maxbad < 0.5 )
+  echo "RESULT: PASS - all 512 vectors correct"
+else
+  echo "RESULT: FAIL - at least one vector is wrong (see v(bad) in the plot)"
+end
+.endc
+.end

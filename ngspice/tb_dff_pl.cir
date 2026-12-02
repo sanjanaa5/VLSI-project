@@ -1,0 +1,23 @@
+* tb_dff (pl): same stimulus as your report; library = cells_pl.inc
+.include "tech.txt"
+.include "cells_pl.inc"
+* clock-to-Q measured like your Q4 netlist: data settles at 20 ns, test edge = 2nd rising clock edge (30 ns)
+.param l0=0 l1=1.8
+VDD vdd 0 DC 1.8
+VCLK clk 0 PULSE(0 1.8 10n 0.1n 0.1n 10n 20n)
+VD d 0 PWL(0 {l0} 20n {l0} 20.1n {l1} 25n {l1})
+XFF d clk q vdd 0 dff
+XL q vdd 0 loadinv
+.control
+set noaskquit
+tran 5p 42n
+meas tran tcq_LH trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 rise=1 td=25n
+* waveform:  plot v(clk) v(d)+2 v(q)+4
+alterparam l0=1.8
+alterparam l1=0
+reset
+tran 5p 42n
+meas tran tcq_HL trig v(clk) val=0.9 rise=2 targ v(q) val=0.9 fall=1 td=25n
+* waveform:  plot v(clk) v(d)+2 v(q)+4
+.endc
+.end

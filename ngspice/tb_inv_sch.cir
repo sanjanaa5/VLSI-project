@@ -1,0 +1,14 @@
+* tb_inv: schematic (cells.inc)
+.include "tech.txt"
+.include "cells.inc"
+VDD vdd 0 DC 1.8
+VIN x 0 PULSE(0 1.8 1n 0.1n 0.1n 2n 4n)
+XI y x vdd 0 inv
+XL y vdd 0 loadinv
+.control
+tran 5p 8n
+meas tran tpHL trig v(x) val=0.9 rise=1 targ v(y) val=0.9 fall=1
+meas tran tpLH trig v(x) val=0.9 fall=1 targ v(y) val=0.9 rise=1
+* waveform (type after the run):  plot v(x) v(y)+2
+.endc
+.end

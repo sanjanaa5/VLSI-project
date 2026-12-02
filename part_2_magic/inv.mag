@@ -1,0 +1,38 @@
+magic
+tech scmos
+magscale 1 1
+timestamp 1700000000
+<< nwell >>
+rect -4 69 34 114
+<< polysilicon >>
+rect 10 7 12 105
+<< ndiffusion >>
+rect 2 10 20 20
+<< pdiffusion >>
+rect 2 78 20 102
+<< ndcontact >>
+rect 5 11 9 19
+rect 15 11 19 19
+<< pdcontact >>
+rect 5 79 9 101
+rect 15 79 19 101
+<< nsubstratencontact >>
+rect 5 107 9 111
+<< psubstratepcontact >>
+rect 5 1 9 5
+<< pm12contact >>
+rect 7 62 12 67
+<< metal1 >>
+rect 5 79 9 112
+rect 5 0 9 19
+rect 15 71 19 101
+rect 15 19 19 76
+rect 15 71 22 76
+rect 0 0 30 6
+rect 0 106 30 112
+<< m2contact >>
+rect 17 71 22 76
+<< labels >>
+rlabel metal1 1 1 4 5 0 Gnd!
+rlabel metal1 1 107 4 111 0 Vdd!
+<< end >>
