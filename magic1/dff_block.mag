@@ -1,0 +1,107 @@
+magic
+tech scmos
+timestamp 1796164580
+<< checkpaint >>
+rect -43 202 109 211
+rect 233 202 385 211
+rect -43 -67 385 202
+rect -43 -79 109 -67
+rect 233 -79 385 -67
+<< metal1 >>
+rect 36 131 73 132
+rect 41 126 73 131
+rect 167 131 318 132
+rect 167 126 312 131
+rect 317 126 318 131
+rect 24 5 73 6
+rect 29 0 73 5
+rect 167 5 306 6
+rect 167 0 300 5
+rect 305 0 306 5
+<< m2contact >>
+rect 36 126 41 131
+rect 312 126 317 131
+rect 24 0 29 5
+rect 300 0 305 5
+<< metal2 >>
+rect 24 5 30 144
+rect 29 0 30 5
+rect 24 -12 30 0
+rect 36 131 42 144
+rect 41 126 42 131
+rect 36 -12 42 126
+rect 81 85 84 96
+rect 81 41 84 60
+rect 81 17 84 36
+rect 93 29 96 96
+rect 117 61 120 72
+rect 105 49 108 60
+rect 105 29 108 40
+rect 117 37 120 48
+rect 129 29 132 72
+rect 141 49 144 96
+rect 153 61 156 72
+rect 261 65 264 72
+rect 141 17 144 40
+rect 153 29 156 40
+rect 300 5 306 144
+rect 305 0 306 5
+rect 300 -12 306 0
+rect 312 131 318 144
+rect 317 126 318 131
+rect 312 -12 318 126
+<< m3contact >>
+rect 80 96 85 101
+rect 92 96 97 101
+rect 140 96 145 101
+rect 80 60 85 65
+rect 80 36 85 41
+rect 116 72 121 77
+rect 128 72 133 77
+rect 104 60 109 65
+rect 116 48 121 53
+rect 152 72 157 77
+rect 260 72 265 77
+rect 260 60 265 65
+rect 92 24 97 29
+rect 104 24 109 29
+rect 128 24 133 29
+rect 152 24 157 29
+rect 80 12 85 17
+rect 140 12 145 17
+<< metal3 >>
+rect 85 97 92 100
+rect 97 97 140 100
+rect 121 73 128 76
+rect 157 73 260 76
+rect 85 61 104 64
+rect 265 61 276 64
+rect 121 49 228 52
+rect 85 37 252 40
+rect 97 25 104 28
+rect 133 25 152 28
+rect 85 13 140 16
+use stage  XDS
+timestamp 1796128177
+transform 1 0 132 0 1 0
+box -3 0 39 135
+use stage  XDM
+timestamp 1796128177
+transform 1 0 96 0 1 0
+box -3 0 39 135
+use inv  XDI
+timestamp 1796128177
+transform 1 0 72 0 1 0
+box -3 0 27 135
+<< labels >>
+rlabel metal3 249 37 252 40 0 clk
+port 1 nsew
+rlabel metal3 225 49 228 52 0 d
+port 2 nsew
+rlabel metal3 273 61 276 64 0 q
+port 3 nsew
+rlabel metal2 24 -12 30 -6 0 gnd
+port 4 nsew
+rlabel metal2 36 -12 42 -6 0 vdd
+port 5 nsew
+<< end >>

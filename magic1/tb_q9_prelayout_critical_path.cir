@@ -1,0 +1,44 @@
+* Q9 critical path: A=1111 B=0000 held in registers, cin (C0) toggles 0->1->0
+.include tech.txt
+.include cells.inc
+.include cla4_top_schematic.spice
+.param T=3n
+VDD vdd 0 DC 1.8
+VDDL vddl 0 DC 1.8
+VCLK clk 0 PULSE(0 1.8 {T} 50p 50p {T/2-50p} {T})
+VA0 a0 0 DC 1.8
+VA1 a1 0 DC 1.8
+VA2 a2 0 DC 1.8
+VA3 a3 0 DC 1.8
+VB0 b0 0 DC 0
+VB1 b1 0 DC 0
+VB2 b2 0 DC 0
+VB3 b3 0 DC 0
+VCIN cinr 0 PULSE(0 1.8 20n 0.1n 0.1n 20n 60n)
+Rc cinr cin 50
+Cc cin 0 1p
+XDUT a0 a1 a2 a3 b0 b1 b2 b3 qa0 qa1 qa2 qa3 qb0 qb1 qb2 qb3 clk cin cx sx0 sx1 sx2 sx3 cout s0 s1 s2 s3 0 vdd cla4_top
+XL0 sx0 vddl 0 loadinv
+XL1 sx1 vddl 0 loadinv
+XL2 sx2 vddl 0 loadinv
+XL3 sx3 vddl 0 loadinv
+XLC cx vddl 0 loadinv
+XM0 s0 vddl 0 loadinv
+XM1 s1 vddl 0 loadinv
+XM2 s2 vddl 0 loadinv
+XM3 s3 vddl 0 loadinv
+XMC cout vddl 0 loadinv
+.control
+tran 5p 65n
+meas tran r_s0 trig v(cin) val=0.9 rise=1 targ v(sx0) val=0.9 fall=1
+meas tran r_s1 trig v(cin) val=0.9 rise=1 targ v(sx1) val=0.9 fall=1
+meas tran r_s2 trig v(cin) val=0.9 rise=1 targ v(sx2) val=0.9 fall=1
+meas tran r_s3 trig v(cin) val=0.9 rise=1 targ v(sx3) val=0.9 fall=1
+meas tran r_c4 trig v(cin) val=0.9 rise=1 targ v(cx) val=0.9 rise=1
+meas tran f_s0 trig v(cin) val=0.9 fall=1 targ v(sx0) val=0.9 rise=1
+meas tran f_s1 trig v(cin) val=0.9 fall=1 targ v(sx1) val=0.9 rise=1
+meas tran f_s2 trig v(cin) val=0.9 fall=1 targ v(sx2) val=0.9 rise=1
+meas tran f_s3 trig v(cin) val=0.9 fall=1 targ v(sx3) val=0.9 rise=1
+meas tran f_c4 trig v(cin) val=0.9 fall=1 targ v(cx) val=0.9 fall=1
+.endc
+.end

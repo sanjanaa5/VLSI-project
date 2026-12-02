@@ -1,0 +1,64 @@
+Flattening unmatched subcell nand2 in circuit xor2 (1)(4 instances)
+Flattening unmatched subcell xor2 in circuit pgbit (1)(1 instance)
+Flattening unmatched subcell nand2 in circuit pgbit (1)(1 instance)
+Flattening unmatched subcell inv in circuit pgbit (1)(1 instance)
+Flattening unmatched subcell inv in circuit cla (1)(4 instances)
+Flattening unmatched subcell nand2 in circuit cla (1)(5 instances)
+Flattening unmatched subcell nand3 in circuit cla (1)(4 instances)
+Flattening unmatched subcell nand4 in circuit cla (1)(3 instances)
+Flattening unmatched subcell nand5 in circuit cla (1)(2 instances)
+Flattening unmatched subcell inv in circuit dff (1)(1 instance)
+Flattening unmatched subcell pgbit in circuit adder4 (1)(4 instances)
+Flattening unmatched subcell cla in circuit adder4 (1)(1 instance)
+Flattening unmatched subcell xor2 in circuit adder4 (1)(4 instances)
+Flattening unmatched subcell dff in circuit cla4_top (1)(13 instances)
+Flattening unmatched subcell adder4 in circuit cla4_top (1)(1 instance)
+
+Subcircuit summary:
+Circuit 1: cla4_top                        |Circuit 2: cla4_top                        
+-------------------------------------------|-------------------------------------------
+CMOSP (189)                                |CMOSP (189)                                
+CMOSN (189)                                |CMOSN (189)                                
+Number of devices: 378                     |Number of devices: 378                     
+Number of nets: 227                        |Number of nets: 227                        
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: cla4_top                        |Circuit 2: cla4_top                        
+-------------------------------------------|-------------------------------------------
+cin                                        |cin                                        
+clk                                        |clk                                        
+qa1                                        |qa1                                        
+qa3                                        |qa3                                        
+qa0                                        |qa0                                        
+qa2                                        |qa2                                        
+qb0                                        |qb0                                        
+qb1                                        |qb1                                        
+qb3                                        |qb3                                        
+qb2                                        |qb2                                        
+cx                                         |cx                                         
+gnd                                        |gnd                                        
+sx1                                        |sx1                                        
+sx3                                        |sx3                                        
+sx0                                        |sx0                                        
+sx2                                        |sx2                                        
+a0                                         |a0                                         
+a1                                         |a1                                         
+a2                                         |a2                                         
+a3                                         |a3                                         
+b0                                         |b0                                         
+b1                                         |b1                                         
+b2                                         |b2                                         
+b3                                         |b3                                         
+s0                                         |s0                                         
+s1                                         |s1                                         
+s2                                         |s2                                         
+s3                                         |s3                                         
+cout                                       |cout                                       
+vdd                                        |vdd                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cla4_top and cla4_top are equivalent.
+Circuits match uniquely.
